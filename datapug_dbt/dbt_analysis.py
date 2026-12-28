@@ -52,6 +52,7 @@ from datapug.sql_analysis import (
     _list_syntax,
     _problem,
     _relation_insight,
+    _sql_problems,
     _tag_call,
     _unmatched_parenthesis,
     _with_feedback,

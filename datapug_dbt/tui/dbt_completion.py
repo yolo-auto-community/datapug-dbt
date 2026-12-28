@@ -14,7 +14,7 @@ from datapug.completion.engine import _following, complete
 from datapug.completion.index import _Identity
 from datapug.completion.models import Completion, CompletionStyle, Context
 from datapug_dbt.dbt import DbtError, _call, _JINJA_OPEN, _yaml
-from datapug_dbt.dbt_analysis import _Analysis
+from datapug_dbt.dbt_analysis import _DbtAnalysis
 from datapug_dbt.dbt_files import DbtFiles, DbtModel
 from datapug_dbt.dbt_index import DbtIndex, DbtResource, _Tag, _calls, _tags
 from datapug.sql import ColumnDef, SchemaContext, TableDef, relation_parts
@@ -451,7 +451,7 @@ def _projected_columns(index: DbtIndex, native: _Identity[SchemaContext], dialec
 
     @lru_cache(maxsize=32)
     def columns(key: str) -> tuple[tuple[ColumnDef, ...], bool]:
-        shape = _Analysis(index, dialect, schema).resource(index.resources[key])
+        shape = _DbtAnalysis(index, dialect, schema).resource(index.resources[key])
         return tuple(field.column for field in shape.fields), shape.complete
 
     return columns

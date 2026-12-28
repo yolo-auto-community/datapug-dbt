@@ -18,7 +18,7 @@ from datapug.command_runner import (
 from datapug_dbt.dbt import DbtError
 from datapug_dbt.dbt_files import DbtFiles
 from datapug_dbt.dbt_profiles import DbtTarget, DbtTargetSettings, _env_lookup
-from datapug_dbt.dbt_run import _dbt_in, discover_dbt_project, find_dbt_runtime
+from datapug_dbt import dbt_run
 from datapug.process import _environment_of
 
 
@@ -63,7 +63,7 @@ def resolve_dbt_command_context(
                     except DbtError:
                         pass
         try:
-            runtime = find_dbt_runtime(project.root if project is not None else project_root, runtime_override, target=target)
+            runtime = dbt_run.find_dbt_runtime(project.root if project is not None else project_root, runtime_override, target=target)
             runtime_label = runtime.label
             runtime_argv = runtime.argv
             if runtime.environment is not None:
@@ -72,7 +72,7 @@ def resolve_dbt_command_context(
                 exe = Path(runtime.argv[0])
                 if runtime.label == "Bundled dbt Core":
                     py_dir = Path(sys.executable).parent
-                    if _dbt_in(py_dir) is not None or _environment_of(Path(sys.executable)) is not None:
+                    if dbt_run._dbt_in(py_dir) is not None or _environment_of(Path(sys.executable)) is not None:
                         runtime_env_path = str(py_dir)
                 elif exe.is_file():
                     runtime_env_path = str(exe)
@@ -83,7 +83,7 @@ def resolve_dbt_command_context(
                 warning = runtime_error
     elif runtime_override.strip():
         try:
-            runtime = find_dbt_runtime(Path.cwd(), runtime_override)
+            runtime = dbt_run.find_dbt_runtime(Path.cwd(), runtime_override)
             runtime_label = runtime.label
             runtime_argv = runtime.argv
             if runtime.environment is not None:
@@ -177,7 +177,7 @@ def _terminal_dbt_target(
         if profile:
             config = {"profile": profile}
         else:
-            root = spec.cwd / project_dir if project_dir else discover_dbt_project(spec.cwd)
+            root = spec.cwd / project_dir if project_dir else dbt_run.discover_dbt_project(spec.cwd)
             config = DbtFiles(root).config
         if not profiles_dir:
             profiles_dir = str(spec.cwd if (spec.cwd / "profiles.yml").exists() else Path.home() / ".dbt")
